@@ -36,3 +36,4 @@ data/        # Dataset (non versionné)
 ## 📈 Avancement
 - [x] 00 - Setup Colab + GitHub + Kaggle
 - [x] 01 - Cadrage et EDA
+- [x] 02 - Doublons, decoupage et baselines
