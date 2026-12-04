@@ -1,1 +1,37 @@
-# fraud-detection-banking
+# 🔒 Détection de Fraude Bancaire Temps Réel
+
+Détecter 95% des fraudes en < 50ms pour protéger 2M€ de pertes annuelles.
+
+## 📊 Problématique Business
+- **Contexte** : la banque subit 2M€ de pertes annuelles dues à la fraude.
+- **Défi** : les transactions frauduleuses représentent 0.17% du volume mais 15% des pertes.
+- **Objectif** : détecter 95% des fraudes en < 50ms par transaction.
+
+## 🗂️ Dataset
+- Source : Credit Card Fraud Detection - Kaggle (`mlg-ulb/creditcardfraud`)
+- Cible : `Class` (0 = Normal, 1 = Fraude)
+- Le dataset n'est pas versionné (`data/`).
+
+## 🎯 Critères de réussite
+| Métrique | Objectif |
+|---|---|
+| Precision | > 90% |
+| Recall | > 95% |
+| Latence API | < 50ms |
+| F2-Score | > 0.90 |
+
+## 🛠️ Stack
+Python, pandas, numpy, scikit-learn, XGBoost, imbalanced-learn (SMOTE), FastAPI, uvicorn, Docker, plotly/dash, matplotlib.
+
+## 📦 Structure
+```
+notebooks/   # EDA, modeling
+src/         # Feature engineering, training, simulateur
+api/         # FastAPI endpoints
+monitoring/  # Dashboard plotly/dash
+models/      # Modèles entraînés
+data/        # Dataset (non versionné)
+```
+
+## 📈 Avancement
+- [x] 00 - Setup Colab + GitHub + Kaggle
