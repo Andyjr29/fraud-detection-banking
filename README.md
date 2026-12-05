@@ -38,3 +38,4 @@ data/        # Dataset (non versionné)
 - [x] 01 - Cadrage et EDA
 - [x] 02 - Doublons, decoupage et baselines
 - [x] 03 - Feature engineering
+- [x] 04 - XGBoost, SMOTE et modele final
