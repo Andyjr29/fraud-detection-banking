@@ -8,5 +8,19 @@ services:
       - prediction_logs:/app/logs
     restart: unless-stopped
 
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    image: fraud-detection-dashboard:latest
+    ports:
+      - "8050:8050"
+    volumes:
+      - prediction_logs:/app/logs:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   prediction_logs:

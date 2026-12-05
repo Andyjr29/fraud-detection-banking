@@ -1,4 +1,5 @@
 -r api/requirements.txt
+-r dashboard/requirements.txt
 pytest==8.4.2
 httpx==0.28.1
 faker==40.69.0

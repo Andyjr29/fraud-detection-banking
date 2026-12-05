@@ -31,31 +31,40 @@ jobs:
           python-version: "3.13"
       - name: Install smoke-test dependencies
         run: pip install -r requirements-dev.txt
-      - name: Build and start the container
+      - name: Build and start the containers
         run: docker compose up -d --build
-      - name: Wait for the container to be healthy
+      - name: Wait for the containers to be healthy
         run: |
-          for i in $(seq 1 60); do
-            status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q api)")
-            echo "health: $status"
-            if [ "$status" = "healthy" ]; then exit 0; fi
-            sleep 2
+          for svc in api dashboard; do
+            ok=0
+            for i in $(seq 1 60); do
+              status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q $svc)")
+              echo "$svc health: $status"
+              if [ "$status" = "healthy" ]; then ok=1; break; fi
+              sleep 2
+            done
+            if [ "$ok" != "1" ]; then docker compose logs $svc; exit 1; fi
           done
-          docker compose logs api
-          exit 1
-      - name: Smoke test against the container
+      - name: Smoke test against the API container
         run: python scripts/smoke_test.py --url http://localhost:8000 --n 500 --max-p95-ms 50 --out latency.json --count-file valid_requests.txt
-      - name: Container checks (non-root, prediction log, image size)
+      - name: API container checks (non-root, prediction log)
         run: |
           uid=$(docker compose exec -T api id -u | tr -d '[:space:]')
-          echo "uid in container: $uid"
+          echo "uid in api container: $uid"
           test "$uid" != "0"
           sleep 2
           lines=$(docker compose exec -T api sh -c 'wc -l < /app/logs/predictions.jsonl' | tr -d '[:space:]')
           expected=$(tr -d '[:space:]' < valid_requests.txt)
           echo "log lines: $lines | valid requests sent: $expected"
           test "$lines" = "$expected"
-          docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep fraud-detection-api
+      - name: Dashboard check against the dashboard container
+        run: |
+          duid=$(docker compose exec -T dashboard id -u | tr -d '[:space:]')
+          echo "uid in dashboard container: $duid"
+          test "$duid" != "0"
+          python scripts/dashboard_check.py --url http://localhost:8050 --count-file valid_requests.txt
+      - name: Image sizes
+        run: docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep fraud-detection-
       - name: Upload latency report
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,7 +74,7 @@ jobs:
           if-no-files-found: ignore
       - name: Container logs (on failure)
         if: failure()
-        run: docker compose logs api
+        run: docker compose logs
       - name: Stop
         if: always()
         run: docker compose down -v

@@ -44,6 +44,7 @@ data/        # Dataset (non versionné)
 - [x] 05 - Simulateur de transactions (rejeu + Faker)
 - [x] 06 - API FastAPI (predict, health, journal) et mesure de latence
 - [x] 07 - Docker et integration continue (GitHub Actions)
+- [x] 08 - Dashboard de monitoring (plotly/dash)
 
 ## 🐳 Démarrage rapide (Docker)
 ```bash
@@ -54,3 +55,12 @@ curl http://localhost:8000/health
 - Le seuil de décision et les colonnes sont lus dans `models/model_meta.json`.
 - Les prédictions sont journalisées dans le volume `prediction_logs` (`/app/logs/predictions.jsonl`).
 - La CI (GitHub Actions) construit l'image, la démarre et exécute `scripts/smoke_test.py` (parité avec le modèle, validation, latence).
+
+## 📊 Dashboard de monitoring (plotly/dash)
+```bash
+docker compose up --build        # API : http://localhost:8000 | dashboard : http://localhost:8050
+```
+- Le dashboard lit `predictions.jsonl` (écrit par l'API) et, s'il existe, `stream.jsonl` (écrit par `scripts/run_stream.py`, avec la vraie étiquette).
+- Panneaux : volume et alertes, latence serveur face à la limite de 50 ms, distribution des probabilités, matrice de confusion, précision / rappel / F2, compromis précision / rappel selon le seuil, dernières alertes.
+- Sans `stream.jsonl`, les panneaux de qualité sont désactivés. Si le flux sur-représente les fraudes (mode démonstration), un bandeau le signale.
+- Rejouer un flux (nécessite le dataset dans `data/`) : `python scripts/run_stream.py --n 2000 --tps 100 --log-dir logs`.
