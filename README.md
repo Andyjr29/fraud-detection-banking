@@ -39,3 +39,4 @@ data/        # Dataset (non versionné)
 - [x] 02 - Doublons, decoupage et baselines
 - [x] 03 - Feature engineering
 - [x] 04 - XGBoost, SMOTE et modele final
+- [x] 05 - Simulateur de transactions (rejeu + Faker)
