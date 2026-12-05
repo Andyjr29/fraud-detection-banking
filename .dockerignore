@@ -1,0 +1,6 @@
+# liste blanche : seuls api/ et models/ entrent dans le contexte de build
+*
+!api
+!models
+**/__pycache__
+**/*.pyc

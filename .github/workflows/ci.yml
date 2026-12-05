@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run unit tests
+        run: python -m pytest -q
+
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install smoke-test dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Build and start the container
+        run: docker compose up -d --build
+      - name: Wait for the container to be healthy
+        run: |
+          for i in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' "$(docker compose ps -q api)")
+            echo "health: $status"
+            if [ "$status" = "healthy" ]; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs api
+          exit 1
+      - name: Smoke test against the container
+        run: python scripts/smoke_test.py --url http://localhost:8000 --n 500 --max-p95-ms 50 --out latency.json --count-file valid_requests.txt
+      - name: Container checks (non-root, prediction log, image size)
+        run: |
+          uid=$(docker compose exec -T api id -u | tr -d '[:space:]')
+          echo "uid in container: $uid"
+          test "$uid" != "0"
+          sleep 2
+          lines=$(docker compose exec -T api sh -c 'wc -l < /app/logs/predictions.jsonl' | tr -d '[:space:]')
+          expected=$(tr -d '[:space:]' < valid_requests.txt)
+          echo "log lines: $lines | valid requests sent: $expected"
+          test "$lines" = "$expected"
+          docker image ls --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep fraud-detection-api
+      - name: Upload latency report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: latency-report
+          path: latency.json
+          if-no-files-found: ignore
+      - name: Container logs (on failure)
+        if: failure()
+        run: docker compose logs api
+      - name: Stop
+        if: always()
+        run: docker compose down -v

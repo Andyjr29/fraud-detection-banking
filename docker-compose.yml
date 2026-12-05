@@ -1,0 +1,12 @@
+services:
+  api:
+    build: .
+    image: fraud-detection-api:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - prediction_logs:/app/logs
+    restart: unless-stopped
+
+volumes:
+  prediction_logs:

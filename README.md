@@ -1,5 +1,7 @@
 # 🔒 Détection de Fraude Bancaire Temps Réel
 
+[![CI](https://github.com/Andyjr29/fraud-detection-banking/actions/workflows/ci.yml/badge.svg)](https://github.com/Andyjr29/fraud-detection-banking/actions/workflows/ci.yml)
+
 Détecter 95% des fraudes en < 50ms pour protéger 2M€ de pertes annuelles.
 
 ## 📊 Problématique Business
@@ -41,3 +43,14 @@ data/        # Dataset (non versionné)
 - [x] 04 - XGBoost, SMOTE et modele final
 - [x] 05 - Simulateur de transactions (rejeu + Faker)
 - [x] 06 - API FastAPI (predict, health, journal) et mesure de latence
+- [x] 07 - Docker et integration continue (GitHub Actions)
+
+## 🐳 Démarrage rapide (Docker)
+```bash
+docker compose up --build        # API sur http://localhost:8000
+curl http://localhost:8000/health
+```
+- `POST /predict` : corps `{"transaction_id": "...", "features": {<30 colonnes de models/model_meta.json>}}`.
+- Le seuil de décision et les colonnes sont lus dans `models/model_meta.json`.
+- Les prédictions sont journalisées dans le volume `prediction_logs` (`/app/logs/predictions.jsonl`).
+- La CI (GitHub Actions) construit l'image, la démarre et exécute `scripts/smoke_test.py` (parité avec le modèle, validation, latence).
