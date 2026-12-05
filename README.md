@@ -40,3 +40,4 @@ data/        # Dataset (non versionné)
 - [x] 03 - Feature engineering
 - [x] 04 - XGBoost, SMOTE et modele final
 - [x] 05 - Simulateur de transactions (rejeu + Faker)
+- [x] 06 - API FastAPI (predict, health, journal) et mesure de latence
