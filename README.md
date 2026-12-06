@@ -192,11 +192,10 @@ python scripts/smoke_test.py --url http://localhost:8000   # contre une API dém
 ```
 
 ### Reproduire l'étude (Google Colab)
-Les notebooks `00` à `08` se lancent dans l'ordre depuis Colab. Ils attendent trois secrets Colab : `GITHUB_TOKEN`, `KAGGLE_USERNAME` et `KAGGLE_KEY` (le token GitHub a besoin des permissions *Contents* et *Workflows* en lecture-écriture, et *Actions* en lecture).
+Les notebooks `01` à `09` se lancent dans l'ordre depuis Colab. Ils attendent trois secrets Colab : `GITHUB_TOKEN`, `KAGGLE_USERNAME` et `KAGGLE_KEY` (le token GitHub a besoin des permissions *Contents* et *Workflows* en lecture-écriture, et *Actions* en lecture).
 
 | Notebook | Contenu |
 |---|---|
-| `00_setup_colab` | secrets, dépôt, arborescence, dataset |
 | `01_cadrage_et_eda` | analyse exploratoire |
 | `02_split_et_baselines` | doublons, découpage stratifié, modèles de référence |
 | `03_feature_engineering` | étude d'ablation des features |
@@ -217,3 +216,7 @@ CI relevée à la fin des étapes 7 et 8 : exécutions `47525157594` et `4755476
 
 * GitHub : [@Andyjr29](https://github.com/Andyjr29)
 * LinkedIn : [Anderson SIMO](https://www.linkedin.com/in/anderson-simo-987b7a227/)
+
+## LICENSE
+
+**MIT**
