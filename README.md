@@ -155,7 +155,7 @@ Le dashboard (volume et alertes, latence serveur, distribution des scores, matri
 
 ```
 fraud-detection-banking/
-├── notebooks/            # 00 à 09 : démarche complète, avec résultats et analyses
+├── notebooks/            # 01 à 09 : démarche complète, avec résultats et analyses
 ├── src/                  # data.py (découpage), evaluation.py (métriques), features.py, simulator.py
 ├── api/                  # API FastAPI + requirements figés
 ├── dashboard/            # dashboard plotly/dash (métriques, figures, application)
