@@ -4,7 +4,7 @@
 
 Système complet de détection de fraude sur des transactions par carte bancaire : un modèle **XGBoost** (gestion du déséquilibre testée avec **SMOTE**), une **API FastAPI**, un **simulateur de flux** (rejeu + Faker), un **dashboard de monitoring plotly/dash**, le tout **containerisé avec Docker** et **testé automatiquement** par GitHub Actions.
 
-> Contexte du sujet : la banque subit 2 M€ de pertes annuelles dues à la fraude ; les transactions frauduleuses représentent 0,17 % du volume mais 15 % des pertes. 
+> Contexte du sujet : la banque subit 2 M€ de pertes annuelles dues à la fraude ; les transactions frauduleuses représentent 0,17 % du volume mais 15 % des pertes. Ces chiffres sont ceux de l'énoncé : ce projet ne les a pas vérifiés.
 
 ## 📌 Résumé
 
@@ -26,7 +26,7 @@ Système complet de détection de fraude sur des transactions par carte bancaire
 
 Le jeu de test ne contient que **95 fraudes** : un écart d'une fraude déplace le rappel d'environ 1 point, d'où les intervalles de confiance larges.
 
-## 📦 Livrables
+## ေေ Livrables
 
 | Livrable | Où |
 |---|---|
@@ -38,7 +38,7 @@ Le jeu de test ne contient que **95 fraudes** : un écart d'une fraude déplace 
 | Containerisation Docker | `Dockerfile`, `Dockerfile.dashboard`, `docker-compose.yml` |
 | Intégration continue | `.github/workflows/ci.yml` |
 
-## 🏗️ Architecture
+## ᝗᝗ Architecture
 
 ```mermaid
 flowchart LR
@@ -53,14 +53,13 @@ flowchart LR
 - La vraie étiquette n'est **jamais** envoyée à l'API : elle sert uniquement au dashboard.
 - Dans Docker, les panneaux de qualité du dashboard (précision, rappel, matrice, compromis) ne sont disponibles que si `stream.jsonl` est présent dans le volume ; le simulateur a besoin du dataset, que l'image n'embarque pas.
 
-## 🗂️ Données
+## ᝂᝂ Données
 
 - Source : [Credit Card Fraud Detection (Kaggle, `mlg-ulb/creditcardfraud`)](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud). Le dataset n'est **pas redistribué** dans ce dépôt (voir la page Kaggle pour sa licence et sa citation).
 - 284 807 transactions ; variables : `Time`, `V1` à `V28` (composantes PCA anonymisées), `Amount` ; cible `Class`.
 - **492 fraudes (0,1727 %)** : déséquilibre d'environ 578 transactions normales pour 1 fraude.
 - **1 081 doublons exacts** (1 062 normales et 19 fraudes), supprimés avant le découpage pour éviter qu'une même ligne soit dans le train et dans le test. Il reste 283 726 lignes dont 473 fraudes (0,1667 %).
 - Découpage aléatoire **stratifié 80 / 20** (graine 42) : entraînement 226 980 lignes (378 fraudes) ; test 56 746 lignes (95 fraudes).
-- Aucun identifiant client ou carte : la « fréquence de transactions par utilisateur » prévue dans le sujet ne peut pas être calculée.
 
 ## 📈 Résultats détaillés
 
@@ -92,7 +91,7 @@ flowchart LR
 | SMOTE 0,1 + pondération | 0,8507 | +0,0064 | 4 | 0,8228 |
 | réglé (SMOTE 0,1) | 0,8574 | +0,0131 | 4 | 0,8175 |
 
-Les gains sont du même ordre que l'écart-type de la différence entre plis : ils ne sont pas distinguables du bruit avec 378 fraudes dans le train. Le résultat « réglé » est de plus le meilleur de 20 essais évalués sur les mêmes plis, donc optimiste.
+Les gains sont du même ordre que l'écart-type de la différence entre plis : ils ne sont pas dinstinguables du bruit avec 378 fraudes dans le train. Le résultat « réglé » est de plus le meilleur de 20 essais évalués sur les mêmes plis, donc optimiste.
 
 ### Feature engineering (étape 3) : aucune feature retenue
 
@@ -139,77 +138,6 @@ En passant les 56 746 transactions du test à travers l'API (16 clients simultan
 
 Le dashboard (volume et alertes, latence serveur, distribution des scores, matrice de confusion, précision / rappel / F2, compromis précision / rappel selon le seuil, dernières alertes) est recoupé avec un calcul indépendant (scikit-learn) : résultats identiques à 1e-12 près. La démonstration (`reports/figures/08_dashboard_demo.html`) utilise un flux qui **sur-représente les fraudes** (2 % au lieu de 0,17 %) : ses métriques illustrent le fonctionnement du dashboard et ne représentent pas les performances du modèle ; un bandeau le signale dans l'application.
 
-## ⚠️ Limites et pistes d'amélioration
-
-- **Rappel et F2 sous les objectifs initiaux** : avec Precision ≥ 90 % imposée, aucun modèle testé n'approche 95 % de rappel (maximum observé en validation croisée : 82,54 %). Sur le flux de démonstration (non représentatif), atteindre 95 % de rappel fait chuter la précision à environ 10,2 % ; à prévalence réelle, elle serait encore plus basse. Le compromis se règle par le seuil de décision, que le dashboard rend visible.
-- **Petit nombre de fraudes** (95 dans le test) : toutes les métriques sur le test sont entourées d'une forte incertitude.
-- **Pas d'identifiant client** : pas de features par utilisateur ; les seules features construites (heure, montant, écart de temps) n'ont pas apporté de gain démontré.
-- **SMOTE** : pas de gain démontré sur le test. Pistes : réglage plus large avec validation croisée répétée, seuil adapté à un coût métier (coût d'une fraude manquée contre coût d'une fausse alerte), autres techniques de pondération.
-- **Latence mesurée en local** (loopback) : une mesure sous réseau réel et avec plusieurs workers reste à faire ; un seul worker sature autour de 372 requêtes par seconde.
-- **Images volumineuses** : API 1,13 Go, dashboard 708 Mo. Une optimisation (dépendances allégées) reste à étudier.
-- **Dashboard dans Docker** : les panneaux de qualité demandent un `stream.jsonl` dans le volume (pas de service simulateur dans le compose).
-- **CI** : GitHub signale que les versions des actions utilisées (`checkout@v4`, `setup-python@v5`, `upload-artifact@v4`) ciblent Node.js 20, déprécié ; à mettre à jour.
-- Hors périmètre volontaire : pas de cache Redis (chaque transaction est unique, un cache n'accélérerait rien), pas d'authentification de l'API, pas de supervision d'une dérive des données.
-
-## 🧱 Structure du dépôt
-
-```
-fraud-detection-banking/
-├── notebooks/            # 01 à 09 : démarche complète, avec résultats et analyses
-├── src/                  # data.py (découpage), evaluation.py (métriques), features.py, simulator.py
-├── api/                  # API FastAPI + requirements figés
-├── dashboard/            # dashboard plotly/dash (métriques, figures, application)
-├── scripts/              # smoke_test.py, run_stream.py, dashboard_check.py
-├── tests/                # tests de l'API, du simulateur et du dashboard
-├── models/               # modèle XGBoost (JSON) et métadonnées (colonnes, seuil)
-├── reports/              # résultats (CSV) et figures
-├── docs/                 # contrat des événements
-├── Dockerfile            # image de l'API
-├── Dockerfile.dashboard  # image du dashboard
-├── docker-compose.yml
-└── .github/workflows/ci.yml
-```
-
-## 🚀 Démarrage rapide
-
-### Avec Docker
-```bash
-docker compose up --build        # API : http://localhost:8000 | dashboard : http://localhost:8050
-curl http://localhost:8000/health
-```
-`POST /predict` attend `{"transaction_id": "...", "features": { ...les 30 colonnes de models/model_meta.json... }}` et renvoie la probabilité de fraude, la décision (`is_fraud`), le seuil utilisé et le temps de traitement. Le schéma complet est dans `docs/event_schema.md`.
-
-### Rejouer un flux (nécessite le dataset dans `data/`)
-```bash
-python scripts/run_stream.py --n 2000 --tps 100 --log-dir logs
-```
-
-### Tests
-```bash
-pip install -r requirements-dev.txt
-python -m pytest -q              # 27 tests : API, simulateur, dashboard
-python scripts/smoke_test.py --url http://localhost:8000   # contre une API démarrée
-```
-
-### Reproduire l'étude (Google Colab)
-Les notebooks `01` à `09` se lancent dans l'ordre depuis Colab. Ils attendent trois secrets Colab : `GITHUB_TOKEN`, `KAGGLE_USERNAME` et `KAGGLE_KEY` (le token GitHub a besoin des permissions *Contents* et *Workflows* en lecture-écriture, et *Actions* en lecture).
-
-| Notebook | Contenu |
-|---|---|
-| `01_cadrage_et_eda` | analyse exploratoire |
-| `02_split_et_baselines` | doublons, découpage stratifié, modèles de référence |
-| `03_feature_engineering` | étude d'ablation des features |
-| `04_xgboost_smote` | SMOTE, réglage, seuil, évaluation finale, sauvegarde du modèle |
-| `05_simulateur_transactions` | simulateur et contrat d'événement |
-| `06_api_fastapi` | API, tests, latence |
-| `07_docker_et_ci` | Docker et GitHub Actions |
-| `08_dashboard_plotly_dash` | dashboard, conteneur et contrôle en CI |
-| `09_finalisation` | contrôle des livrables et génération de ce README |
-
-Versions : Python 3.13 (images), fastapi==0.141.1, uvicorn==0.54.0, pydantic==2.14.4, xgboost==3.4.1, numpy==2.4.6, scikit-learn==1.6.1.
-
-CI relevée à la fin des étapes 7 et 8 : exécutions `47525157594` et `47554763289`, toutes réussies.
-
 ## 👤 Auteur
 
 **Anderson SIMO**
@@ -217,6 +145,6 @@ CI relevée à la fin des étapes 7 et 8 : exécutions `47525157594` et `4755476
 * GitHub : [@Andyjr29](https://github.com/Andyjr29)
 * LinkedIn : [Anderson SIMO](https://www.linkedin.com/in/anderson-simo-987b7a227/)
 
-## LICENSE
+## 📄 Licence
 
-**MIT**
+Le code de ce dépôt est distribué sous licence **MIT** (voir [LICENSE](LICENSE)). Le dataset Kaggle n'est pas couvert par cette licence : il n'est pas redistribué ici et reste soumis aux conditions indiquées sur sa page Kaggle.
