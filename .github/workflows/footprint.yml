@@ -1,0 +1,42 @@
+name: Image footprint
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile*"
+      - "api/requirements*.txt"
+      - "dashboard/requirements.txt"
+      - "scripts/footprint_report.py"
+      - ".github/workflows/footprint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  footprint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install smoke-test dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Build reference images
+        run: |
+          docker build -t fp-api:ref -f Dockerfile .
+          docker build -t fp-dashboard:ref -f Dockerfile.dashboard .
+      - name: Build lighter API image (xgboost-cpu)
+        continue-on-error: true
+        run: docker build -t fp-api:cpu -f Dockerfile.cpu .
+      - name: Measure sizes and run the smoke test on each API image
+        run: python scripts/footprint_report.py --out footprint.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: footprint-report
+          path: footprint.json
+          if-no-files-found: ignore
