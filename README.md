@@ -208,7 +208,7 @@ python scripts/smoke_test.py --url http://localhost:8000   # contre une API dém
 ```
 
 ### Reproduire l'étude (Google Colab)
-Les notebooks `00` à `08` se lancent dans l'ordre depuis Colab. Ils attendent trois secrets Colab : `GITHUB_TOKEN`, `KAGGLE_USERNAME` et `KAGGLE_KEY` (le token GitHub a besoin des permissions *Contents* et *Workflows* en lecture-écriture, et *Actions* en lecture).
+Les notebooks `01` à `09` se lancent dans l'ordre depuis Colab. Ils attendent trois secrets Colab : `GITHUB_TOKEN`, `KAGGLE_USERNAME` et `KAGGLE_KEY` (le token GitHub a besoin des permissions *Contents* et *Workflows* en lecture-écriture, et *Actions* en lecture).
 
 | Notebook | Contenu |
 |---|---|
