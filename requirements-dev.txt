@@ -1,7 +1,7 @@
 -r api/requirements.txt
 -r dashboard/requirements.txt
 pytest>=8.0.0
-httpx==0.28.1
+httpx==0.29.0
 faker==40.69.0
 pandas==2.2.3
 requests>=2.31.0
